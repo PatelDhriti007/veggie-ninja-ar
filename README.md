@@ -56,7 +56,7 @@ python main.py
 
 On Windows you can also double-click `launch_veggie.bat`, which uses the project virtual environment when available.
 
-A window titled **Veggie Ninja AR** opens with your mirrored webcam feed. The game uses DirectShow camera index `0` first and automatically falls back to index `1` if the first camera fails or returns a blank white frame.
+A window titled **Veggie Ninja AR** opens with your mirrored webcam feed. On Windows the game opens camera index `0` with DirectShow, while macOS and Linux use the standard `cv2.VideoCapture(0)` backend. If camera index `0` fails or returns a blank white frame, it automatically falls back to index `1`.
 
 ## Controls
 

@@ -1,5 +1,5 @@
 import math
-import os
+import platform
 import random
 import time
 import urllib.request
@@ -653,10 +653,14 @@ def read_valid_frame(cap, attempts=30):
 
 
 def open_camera():
-    backends = (cv2.CAP_DSHOW, cv2.CAP_ANY) if os.name == "nt" else (cv2.CAP_ANY,)
+    is_windows = platform.system() == "Windows"
     for index in (0, 1):
+        backends = (cv2.CAP_DSHOW, cv2.CAP_ANY) if is_windows else (None,)
         for backend in backends:
-            cap = cv2.VideoCapture(index, backend)
+            if backend is None:
+                cap = cv2.VideoCapture(index)
+            else:
+                cap = cv2.VideoCapture(index, backend)
             if not cap.isOpened():
                 cap.release()
                 continue
@@ -664,7 +668,8 @@ def open_camera():
             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
             cap.set(cv2.CAP_PROP_FPS, 30)
             if read_valid_frame(cap) is not None:
-                print(f"Using camera index {index} with backend {backend}.")
+                label = "default" if backend is None else str(backend)
+                print(f"Using camera index {index} with backend {label}.")
                 return cap
             cap.release()
     return None
